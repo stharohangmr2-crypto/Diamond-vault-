@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08061a">
+<title>DiamondVault · MLBB Diamonds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08061a; --panel:rgba(28,24,68,.62); --panel2:rgba(40,34,92,.7);
+  --line:#3a3282; --cyan:#22d3ee; --gold:#fbbf24; --green:#10d78a; --violet:#8b5cf6;
+  --pink:#f472b6; --red:#fb5a6b; --txt:#eceaff; --mut:#9a96c8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100%}
+body{padding-bottom:96px;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.glow{position:fixed;z-index:0;pointer-events:none;width:520px;height:520px;border-radius:50%;filter:blur(110px);opacity:.28}
+.glow.a{background:#6d28d9;top:-180px;left:-160px}
+.glow.b{background:#0891b2;bottom:-200px;right:-180px}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 14px}
+h1,h2,h3,.disp{font-family:Rajdhani,Inter,sans-serif;letter-spacing:.02em}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(8,6,26,.78);backdrop-filter:blur(14px);border-bottom:1px solid rgba(90,80,190,.3)}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:58px}
+.logo{display:flex;align-items:center;gap:9px;font-family:Rajdhani;font-weight:700;font-size:22px}
+.logo svg{width:28px;height:28px}
+.logo b{background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-weight:600;font-size:13px}
+.chip.pts{color:var(--gold);border-color:rgba(251,191,36,.45)}
+.avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--cyan)}
+
+/* hero */
+.hero{margin:16px 0 14px;padding:22px 18px;border-radius:20px;border:1px solid var(--line);position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(109,40,217,.45),rgba(8,145,178,.3) 70%,rgba(20,16,60,.6))}
+.hero h1{margin:0 0 6px;font-size:32px;line-height:1.05}
+.hero h1 span{color:var(--cyan);text-shadow:0 0 24px rgba(34,211,238,.6)}
+.hero p{margin:0;color:#cfcdf5;font-size:14px;max-width:380px}
+.hero .gem{position:absolute;right:-10px;top:50%;width:150px;height:150px;transform:translateY(-50%) rotate(12deg);opacity:.9;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-58%) rotate(8deg)}}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+
+/* chips filter */
+.filters{display:flex;gap:8px;margin:6px 0 12px;overflow-x:auto;padding-bottom:4px}
+.filters button{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);font-weight:600;font-size:14px;white-space:nowrap}
+.filters button.on{background:linear-gradient(90deg,#7c3aed,#0891b2);color:#fff;border-color:transparent;box-shadow:0 0 18px rgba(124,58,237,.5)}
+
+/* product grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{position:relative;padding:14px 8px 14px;border-radius:18px;border:1.5px solid var(--line);background:var(--panel);text-align:center;transition:.18s;overflow:hidden}
+.card:active{transform:scale(.97)}
+.card:hover{border-color:var(--cyan);box-shadow:0 0 24px rgba(34,211,238,.25);transform:translateY(-2px)}
+.card .ico{width:74px;height:74px;margin:0 auto 6px;border-radius:14px;background:rgba(255,255,255,.05);display:grid;place-items:center}
+.card .ico svg{width:60px;height:60px;filter:drop-shadow(0 4px 10px rgba(34,211,238,.35))}
+.num{font-family:Rajdhani;font-weight:700;font-size:30px;line-height:1;color:var(--cyan);display:flex;justify-content:center;align-items:center;gap:6px}
+.bonus{font-family:Inter;font-size:11px;font-weight:700;background:var(--green);color:#042;padding:3px 7px;border-radius:999px}
+.lbl{margin-top:4px;font-weight:600;font-size:14px}
+.price{margin-top:6px;font-family:Rajdhani;font-weight:700;font-size:21px;color:var(--gold)}
+.tag{position:absolute;top:8px;left:8px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(244,114,182,.18);color:var(--pink);border:1px solid rgba(244,114,182,.4)}
+
+/* sections */
+.sec-t{font-family:Rajdhani;font-size:22px;font-weight:700;margin:22px 0 10px}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:16px}
+.steps{display:grid;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#cfcdf5}
+.step i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:linear-gradient(135deg,#7c3aed,#0891b2);color:#fff}
+.view{display:none}.view.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+footer{margin:30px 0 10px;text-align:center;color:var(--mut);font-size:12px}
+
+/* bottom nav */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:30;width:calc(100% - 20px);max-width:560px;display:flex;justify-content:space-around;
+  padding:8px 6px;border-radius:24px;background:rgba(14,11,40,.92);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut);padding:6px 0;border-radius:16px;position:relative}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--gold);background:rgba(251,191,36,.08)}
+nav .dot{position:absolute;top:2px;right:24%;min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;display:none;place-items:center;padding:0 4px}
+
+/* sheet / modal */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(4,3,16,.78);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#171340,#0d0a2c);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px 26px;animation:up .25s}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.sheet h2{margin:0 0 12px;font-size:24px}
+.close{position:absolute;right:14px;top:12px;font-size:26px;color:var(--mut)}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.06em}
+input,select{width:100%;padding:12px 13px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);outline:0;font-size:15px}
+select option{background:#14103a}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.sum{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:4px}
+.sum .ico{width:56px;height:56px;display:grid;place-items:center}.sum .ico svg{width:48px;height:48px}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pay button{padding:11px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;font-size:14px;background:rgba(255,255,255,.04)}
+.pay button.on{border-color:var(--cyan);background:rgba(34,211,238,.12);color:var(--cyan)}
+.pay button:disabled{opacity:.4}
+.note{font-size:12.5px;color:#cfcdf5;background:rgba(124,58,237,.14);border:1px solid rgba(124,58,237,.4);padding:10px 12px;border-radius:12px;margin-top:10px}
+.btn{display:block;width:100%;padding:14px;margin-top:16px;border-radius:14px;font-weight:700;font-size:16px;font-family:Rajdhani;letter-spacing:.04em;
+  background:linear-gradient(90deg,#7c3aed,#0891b2);color:#fff;box-shadow:0 8px 26px rgba(124,58,237,.45)}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:rgba(255,255,255,.07);box-shadow:none;border:1px solid var(--line)}
+.btn.g{background:#fff;color:#222;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn.sm{display:inline-block;width:auto;padding:8px 14px;margin:0;font-size:14px;border-radius:10px}
+.login{align-items:center}
+.login .sheet{border-radius:24px;max-width:400px;margin:16px;text-align:center}
+
+/* orders */
+.order{padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--panel);margin-bottom:10px}
+.order .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.order .pn{font-family:Rajdhani;font-weight:700;font-size:19px}
+.order small{color:var(--mut);font-size:12px}
+.st{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.st.pending{background:rgba(251,191,36,.15);color:var(--gold);border:1px solid rgba(251,191,36,.4)}
+.st.completed{background:rgba(16,215,138,.15);color:var(--green);border:1px solid rgba(16,215,138,.4)}
+.st.rejected{background:rgba(251,90,107,.15);color:var(--red);border:1px solid rgba(251,90,107,.4)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:10px;font-size:13px}
+.kv span:nth-child(odd){color:var(--mut)}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.warn{color:var(--red);font-weight:700;font-size:12px;margin-top:8px}
+.empty{text-align:center;color:var(--mut);padding:36px 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-align:center}
+.stat b{display:block;font-family:Rajdhani;font-size:24px;color:var(--cyan)}
+.stat span{font-size:11px;color:var(--mut)}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--pink));border-radius:6px;transition:width .5s}
+.big{font-family:Rajdhani;font-weight:700;font-size:46px;color:var(--gold);line-height:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 4px;text-align:left;border-bottom:1px solid rgba(90,80,190,.25)}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td:last-child,th:last-child{text-align:right}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-20px);z-index:90;max-width:90%;padding:12px 18px;border-radius:14px;background:#171340;border:1px solid var(--cyan);box-shadow:0 10px 40px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:.3s;font-size:14px;font-weight:500}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast.err{border-color:var(--red)}
+.search{margin-bottom:10px}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="glow a"></div><div class="glow b"></div>
+
+<!-- shared gradients (kept rendered so every icon can reference them) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gemG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5f3fc"/><stop offset=".5" stop-color="#22d3ee"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+    <linearGradient id="passG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
+    <linearGradient id="goldG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+  </defs>
+</svg>
+
+<header><div class="wrap hbar">
+  <div class="logo"><svg viewBox="0 0 64 64"><polygon points="32,4 56,22 32,60 8,22" fill="url(#gemG)" stroke="#a5f3fc" stroke-width="2"/><polygon points="32,4 56,22 8,22" fill="#fff" opacity=".35"/></svg><span><b>Diamond</b>Vault</span></div>
+  <div id="hright" style="display:flex;gap:8px;align-items:center"></div>
+</div></header>
+
+<main class="wrap">
+  <!-- HOME -->
+  <section id="v-home" class="view on">
+    <div class="hero">
+      <svg class="gem" viewBox="0 0 64 64"><polygon points="32,4 56,22 32,60 8,22" fill="url(#gemG)" stroke="#a5f3fc" stroke-width="1.5"/><polygon points="32,4 56,22 8,22" fill="#fff" opacity=".35"/><polygon points="32,22 56,22 32,60" fill="#0891b2" opacity=".35"/></svg>
+      <h1>Top up <span>Mobile Legends</span><br>diamonds</h1>
+      <p>Pick a pack, enter your Player ID, pay and we deliver. Earn reward points on every order over Rs 250.</p>
+      <div class="badges"><span class="badge">⚡ Fast delivery</span><span class="badge">🔒 Safe</span><span class="badge">🎁 Earn points</span></div>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+    <div class="sec-t">How it works</div>
+    <div class="panel steps">
+      <div class="step"><i>1</i><div>Choose a diamond pack or pass.</div></div>
+      <div class="step"><i>2</i><div>Enter your MLBB <b>Player ID</b> and <b>Zone ID</b>, pay, and add the transaction ID.</div></div>
+      <div class="step"><i>3</i><div>We deliver and mark your order complete. Reward points land in your account instantly.</div></div>
+    </div>
+    <footer>DiamondVault is an independent top-up reseller. Not affiliated with Moonton.</footer>
+  </section>
+
+  <!-- REWARDS -->
+  <section id="v-rewards" class="view"><div id="rewardsBody"></div></section>
+  <!-- ORDERS -->
+  <section id="v-orders" class="view"><div class="sec-t">My orders</div><div id="ordersBody"></div></section>
+  <!-- ACCOUNT -->
+  <section id="v-account" class="view"><div id="accountBody"></div></section>
+  <!-- ADMIN -->
+  <section id="v-admin" class="view">
+    <div class="sec-t">Admin · Orders</div>
+    <div class="stats" id="adminStats"></div>
+    <div class="filters" id="adminFilters"></div>
+    <input id="adminQ" class="search" placeholder="Search Player ID, email, txn ref, order ID…">
+    <div id="adminList"></div>
+  </section>
+</main>
+
+<nav id="nav"></nav>
+
+<!-- checkout sheet -->
+<div class="ov" id="ovCheckout"><div class="sheet" id="sheet" style="position:relative"></div></div>
+<!-- login -->
+<div class="ov login" id="ovLogin"><div class="sheet" style="position:relative">
+  <svg viewBox="0 0 64 64" style="width:70px;height:70px;margin:0 auto 6px;display:block;filter:drop-shadow(0 6px 18px rgba(34,211,238,.5))"><polygon points="32,4 56,22 32,60 8,22" fill="url(#gemG)" stroke="#a5f3fc" stroke-width="1.5"/><polygon points="32,4 56,22 8,22" fill="#fff" opacity=".35"/></svg>
+  <h2>Welcome to DiamondVault</h2>
+  <p style="color:var(--mut);font-size:14px;margin:0 0 6px">Sign in with Google to collect reward points, or continue as a guest.</p>
+  <button class="btn g" id="btnGoogle"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+  <button class="btn ghost" id="btnGuest">Continue as guest</button>
+  <div class="note" style="text-align:left">Guests can place orders but <b>don't earn reward points</b>. You can sign in with Google later without losing your orders.</div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* =====================================================================
+   1) CONFIG  — edit this block
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBnysvrQkKRH0xbIwCN1pIIoGAfmjzD4YQ",
+  authDomain: "diamondvault-2e126.firebaseapp.com",
+  projectId: "diamondvault-2e126",
+  storageBucket: "diamondvault-2e126.firebasestorage.app",
+  messagingSenderId: "432175075619",
+  appId: "1:432175075619:web:8952635b96fe261ef9bc96"
+};
+const ADMIN_EMAIL = "gamerisgood111@gmail.com";
+
+// Shown to customers in checkout.
+// eSewa QR also works in the Khalti app, so they share one method.
+const PAYMENT_METHODS = [
+  { id:"esewa_khalti", name:"eSewa / Khalti (QR)", qr:true },
+  { id:"cash",         name:"Cash", detail:"Pay in cash directly to us. We'll complete your order once we receive it." }
+];
+const QR_IMG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkQAAAJEAQAAAADfmwb3AAADbUlEQVR42u3dX27iMBDH8d8UpOxbuAG9SXozws3gJnAD8gZSwuyD/8RAw7Kl2pXK10+tE32EjGSNZ2xjru9p3Zu+qyEhISEhISEhISEhISEhISEhISE9LZ2saG8abK6TmS3i47VJGuyXpK58c86IIyEhTUm1pyZp5n1+sLVWktwq72whaZlePDPiSEhIz0jnh6UQz7SSNNhclR8k7e0jPXer/RCnLDMzRhwJCemmzSefDFYda+/y1GFhxVUfGHEkpJeVNmqflmrfSdqaJCuWV4w4EhLSVEvJlmOZoTF371XFfzdqQmfoOpQZmln68/DYZ/rgu0NCeh1prBJpTPJ29i5JWpsPOe+7H6tOf/5MZ0YcCek1pcqLdtbMTzk1K0krt9RVl2/2jDgSEtLnUtr50kpav8mt8qM6W/ouxir5rYXGGtC9nS8bSe2jsYrz3SEhIU1LIZpZWysfbB634ZVTSCxbh+VVTtow4khISJdzRdEOcdkkKzqW5Xa9kB3eXb/3eN6XEUdCerlq0ib09blOtFPj7dX0kwpM+utqEiOOhIT0hagnhDib8VGVM8irMeoJ22oad28vIyZGHAkJ6SrqSfNFm6Keo+q8vGovd+Y1ITo6E/UgISFdtZtTBFtbuUkzH/L5gWaMX6pjeqvxeLCAEUdCQrq7AnJv5WcpxypL32h1tbnXN5JWZGiQkJD+YdSzNylEPb1UeWe178fYZrAQ9ezf49zGiCMh/XTpqb3/IR3TuJmf5WZm8TxCE/6ZuftRnS1iAbxlxJGQkO6spdLumOb27KR7e7VhJtWc2EODhIQ0KY0F6bXFu/BOMVaJd+aFLjOz91hNknMTJxIS0nRepVssd0uXYpVo5mFZlPMqbrN+zL7cz6scGHEkpJdfAV21PidbwqIoX+ZbFft93Z+pJl0cfeLsJBIS0uT8dCw7rehK1e64My8VwIv3yNAgISF9Kl38qoE0WOjY2srNzHyI6ZhwOWeT3mPEkZCQJmKV+vJEdrp2U2VnGdFwIhsJCem/SOEX4hZKm4mlmOsZb4wQdSkkJKSvSHszc2/T7VZ7W8SVlBm/EIeEhHR/LVX8qkGfA5O0DS8Wq7jdCgkJ6dFZpWjlrFJUu8urH/K+YGYVJCSky/njm6COEUdCQkJCQkJCQkJCQkJCQkJCQvpJ0m+w4CLSej2lgwAAAABJRU5ErkJggg==";
+
+// Points earned per order, by order amount (Rs). Highest matching tier wins.
+// Under 250 earns nothing. 1 point = Rs 1 when redeeming.
+const POINT_TIERS = [
+  [250, 0.05], [500, 0.1],  [750, 0.2],  [1000, 0.3],  [1500, 0.5],
+  [2000, 0.8], [3000, 1.5], [5000, 3.5], [7500, 6],    [10000, 10],
+  [15000, 16], [20000, 24]
+];
+
+/* =====================================================================
+   2) CATALOG  — your SELLING prices (Rs). Edit freely.
+      d = diamonds, b = bonus. redeem:true = can be bought with points.
+   ===================================================================== */
+const CATALOG = [];
+(function(){
+  CATALOG.push({id:"elite-bundle", cat:"pass", kind:"bundle", num:"1", label:"Weekly Elite Bundle", name:"Weekly Elite Bundle", price:170});
+  CATALOG.push({id:"epic-bundle",  cat:"pass", kind:"bundle", num:"1", label:"Monthly Epic Bundle", name:"Monthly Epic Bundle", price:760});
+  for(let n=1;n<=5;n++){            // Weekly Pass = Rs 300 each, scales with quantity
+    CATALOG.push({id:"wp"+n, cat:"pass", kind:"pass", num:String(n), label:n===1?"Weekly Pass":"x Weekly Pass",
+      name:n===1?"Weekly Pass":n+"x Weekly Pass", price:300*n, redeem:true});
+  }
+  CATALOG.push({id:"twilight", cat:"pass", kind:"pass", num:"1", label:"Twilight Pass", name:"Twilight Pass", price:1555});
+  [
+    [50,5,200],[78,8,250],[100,10,320],[128,13,430],[150,15,450],[156,16,475],
+    [234,23,680],[250,25,720],[312,31,890],[390,39,1120],[468,46,1330],[500,65,1450],
+    // above 500 diamonds: your cost + Rs 100
+    [546,54,1604],[625,81,1838],[703,89,2060],[781,97,2279],[859,104,2479],[909,109,2620],
+    [937,112,2701],[1015,120,2920],[1093,127,3121],[1250,162,3577],[1860,335,5356],
+    [2094,358,5997],[2485,416,7094],[3099,589,8785],[4649,883,12835],[7740,1548,21872]
+  ].forEach(([d,b,price])=>CATALOG.push({id:"d"+d, cat:"dia", kind:"gem", d, bonus:b, num:d.toLocaleString("en-US"),
+    label:"Diamonds", name:d+" + "+b+" Diamonds", price}));
+})();
+
+/* =====================================================================
+   3) HELPERS
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rs = n => "Rs " + Number(n).toLocaleString("en-IN");
+const round2 = n => Math.round(n * 100) / 100;
+const pts = n => round2(n).toFixed(2).replace(/\.?0+$/, "") || "0";
+function earnPoints(amount){ let p = 0; for(const [min,val] of POINT_TIERS){ if(amount >= min) p = val; } return p; }
+function toast(msg, err){ const t=$("#toast"); t.textContent=msg; t.className="toast on"+(err?" err":""); clearTimeout(toast._t); toast._t=setTimeout(()=>t.className="toast",3200); }
+function copy(txt){ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).catch(()=>{const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();}).finally(()=>toast("Copied "+txt)); }
+const tsMs = o => o.createdAt && o.createdAt.toMillis ? o.createdAt.toMillis() : Date.now();
+const fmtTime = ms => new Date(ms).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+
+/* icons */
+function gemG(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><polygon points="32,4 56,22 32,60 8,22" fill="url(#gemG)" stroke="#cffafe" stroke-width="2"/><polygon points="32,4 56,22 8,22" fill="#fff" opacity=".38"/><polygon points="32,22 56,22 32,60" fill="#0e7490" opacity=".35"/></g>`;}
+function icon(p){
+  if(p.kind==="gem"){
+    const n = p.d<200?1:p.d<1000?2:3;
+    const g = n===1 ? gemG(16,12,.75) : n===2 ? gemG(2,22,.55)+gemG(34,22,.55)+gemG(18,6,.6) : gemG(0,26,.5)+gemG(38,26,.5)+gemG(19,34,.5)+gemG(14,2,.7);
+    return `<svg viewBox="0 0 80 80">${g}</svg>`;
+  }
+  if(p.kind==="pass") return `<svg viewBox="0 0 80 80"><rect x="6" y="16" width="68" height="48" rx="9" fill="url(#passG)" stroke="#ddd6fe" stroke-width="2"/><circle cx="6" cy="40" r="6" fill="#0d0a2c"/><circle cx="74" cy="40" r="6" fill="#0d0a2c"/>${gemG(24,18,.52)}</svg>`;
+  return `<svg viewBox="0 0 80 80"><rect x="10" y="34" width="60" height="32" rx="6" fill="url(#goldG)" stroke="#fef3c7" stroke-width="2"/><path d="M10 38 Q40 8 70 38Z" fill="#b45309" stroke="#fef3c7" stroke-width="2"/><rect x="34" y="38" width="12" height="12" rx="3" fill="#fff7d6"/>${gemG(26,2,.4)}</svg>`;
+}
+
+/* animated background */
+(function bg(){
+  const c=$("#bg"), x=c.getContext("2d"); let W,H,gems=[];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){ W=c.width=innerWidth; H=c.height=innerHeight; gems=Array.from({length:Math.min(26,Math.floor(W/28))},()=>({x:Math.random()*W,y:Math.random()*H,s:6+Math.random()*14,v:.15+Math.random()*.4,r:Math.random()*6,h:Math.random()>.5?190:265})); }
+  function draw(){ x.clearRect(0,0,W,H);
+    for(const g of gems){ g.y-=g.v; g.r+=.004; if(g.y<-30){g.y=H+30;g.x=Math.random()*W;}
+      x.save();x.translate(g.x,g.y);x.rotate(g.r);x.globalAlpha=.28;x.fillStyle=`hsl(${g.h} 90% 65%)`;x.shadowColor=`hsl(${g.h} 100% 60%)`;x.shadowBlur=14;
+      x.beginPath();x.moveTo(0,-g.s);x.lineTo(g.s*.8,-g.s*.2);x.lineTo(0,g.s);x.lineTo(-g.s*.8,-g.s*.2);x.closePath();x.fill();x.restore(); }
+    if(!reduce) requestAnimationFrame(draw); }
+  addEventListener("resize",size); size(); draw();
+})();
+
+/* =====================================================================
+   4) FIREBASE
+   ===================================================================== */
+let auth, db;
+const configured = !FIREBASE_CONFIG.apiKey.startsWith("YOUR_");
+if(configured){ firebase.initializeApp(FIREBASE_CONFIG); auth = firebase.auth(); db = firebase.firestore(); }
+
+const S = { user:null, isAdmin:false, points:0, myOrders:[], allOrders:[], view:"home", filter:"all", aFilter:"pending", aQ:"", unsubs:[] };
+const isGuest = () => !S.user || S.user.isAnonymous;
+const heldPts = () => S.myOrders.filter(o=>o.status==="pending" && o.payWith==="points").reduce((a,o)=>a+o.price,0);
+
+/* ---------- auth ---------- */
+async function googleLogin(){
+  const provider = new firebase.auth.GoogleAuthProvider();
+  try{
+    if(auth.currentUser && auth.currentUser.isAnonymous){
+      try{ await auth.currentUser.linkWithPopup(provider); await onUser(auth.currentUser); }
+      catch(e){ if(e.code==="auth/credential-already-in-use" && e.credential) await auth.signInWithCredential(e.credential); else throw e; }
+    } else await auth.signInWithPopup(provider);
+  }catch(e){
+    if(e.code==="auth/popup-blocked"){ auth.signInWithRedirect(provider); return; }
+    if(e.code!=="auth/popup-closed-by-user" && e.code!=="auth/cancelled-popup-request") toast("Login failed: "+(e.message||e.code),true);
+  }
+}
+async function guestLogin(){ try{ await auth.signInAnonymously(); }catch(e){ toast("Guest login failed: "+(e.message||e.code),true); } }
+async function logout(){ await auth.signOut(); S.view="home"; }
+
+function unsubAll(){ S.unsubs.forEach(f=>f()); S.unsubs=[]; }
+async function onUser(u){
+  unsubAll();
+  S.user = u; S.points = 0; S.myOrders = []; S.allOrders = [];
+  S.isAdmin = !!(u && !u.isAnonymous && u.email===ADMIN_EMAIL && u.emailVerified);
+  $("#ovLogin").classList.toggle("on", !u);
+  if(!u){ renderAll(); return; }
+  const uref = db.collection("users").doc(u.uid);
+  if(!u.isAnonymous){
+    try{ const s = await uref.get(); if(!s.exists) await uref.set({name:u.displayName||"",email:u.email||"",photo:u.photoURL||"",points:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()}); }catch(e){ console.warn(e); }
+    S.unsubs.push(uref.onSnapshot(s=>{ S.points = s.exists ? (s.data().points||0) : 0; renderHeader(); renderRewards(); renderAccount(); }, console.warn));
+  }
+  let first = true;
+  S.unsubs.push(db.collection("orders").where("uid","==",u.uid).onSnapshot(snap=>{
+    S.myOrders = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMs(b)-tsMs(a));
+    if(!first) snap.docChanges().forEach(c=>{ if(c.type==="modified"){ const d=c.doc.data(); if(d.status==="completed") toast("✅ Order complete: "+d.productName); if(d.status==="rejected") toast("Order rejected: "+d.productName,true); }});
+    first=false; renderOrders(); renderRewards(); renderNav();
+  }, e=>toast("Could not load orders: "+e.code,true)));
+  if(S.isAdmin){
+    S.unsubs.push(db.collection("orders").orderBy("createdAt","desc").limit(400).onSnapshot(snap=>{
+      const prev = S.allOrders.length;
+      S.allOrders = snap.docs.map(d=>({id:d.id,...d.data()}));
+      if(prev && snap.docChanges().some(c=>c.type==="added" && !c.doc.metadata.hasPendingWrites)) toast("🔔 New order received");
+      renderAdmin(); renderNav();
+    }, e=>toast("Admin load failed: "+e.code+" (check Firestore rules)",true)));
+  }
+  renderAll();
+}
+
+/* =====================================================================
+   5) RENDER
+   ===================================================================== */
+function renderAll(){ renderHeader(); renderNav(); renderHome(); renderRewards(); renderOrders(); renderAccount(); renderAdmin(); showView(S.view); }
+
+function renderHeader(){
+  const u=S.user; let h="";
+  if(u && !u.isAnonymous) h += `<div class="chip pts">⭐ ${pts(S.points)} pts</div>`;
+  if(u) h += u.photoURL && !u.isAnonymous ? `<img class="avatar" src="${esc(u.photoURL)}" alt="">` : `<div class="chip">Guest</div>`;
+  $("#hright").innerHTML = h;
+}
+
+const NAV = [
+  ["home","Home",'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>'],
+  ["rewards","Rewards",'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h4.5a1.5 1.5 0 0 1 0 3H9.5a1.5 1.5 0 0 0 0 3H15"/>'],
+  ["orders","Orders",'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'],
+  ["account","Account",'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>']
+];
+function renderNav(){
+  const items = NAV.slice(); if(S.isAdmin) items.push(["admin","Admin",'<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>']);
+  const pend = S.allOrders.filter(o=>o.status==="pending").length;
+  $("#nav").innerHTML = items.map(([id,l,p])=>`<button data-v="${id}" class="${S.view===id?"on":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${l}${id==="admin"?`<span class="dot" style="display:${pend?"grid":"none"}">${pend}</span>`:""}</button>`).join("");
+}
+function showView(v){
+  if(v==="admin" && !S.isAdmin) v="home";
+  S.view=v; document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));
+  renderNav(); scrollTo({top:0});
+}
+
+/* ---- home ---- */
+function renderHome(){
+  const F=[["all","All"],["pass","Passes & Bundles"],["dia","Diamonds"]];
+  $("#filters").innerHTML = F.map(([k,l])=>`<button data-f="${k}" class="${S.filter===k?"on":""}">${l}</button>`).join("");
+  const list = CATALOG.filter(p=>S.filter==="all"||p.cat===S.filter);
+  $("#grid").innerHTML = list.map(p=>`<button class="card" data-id="${p.id}">
+    <div class="ico">${icon(p)}</div>
+    <div class="num">${esc(p.num)}${p.bonus?`<span class="bonus">+${p.bonus}</span>`:""}</div>
+    <div class="lbl">${esc(p.label)}</div><div class="price">${rs(p.price)}</div></button>`).join("");
+}
+
+/* ---- checkout ---- */
+let CK = null;
+function openCheckout(id, pay){
+  if(!S.user){ $("#ovLogin").classList.add("on"); return; }
+  const p = CATALOG.find(x=>x.id===id); if(!p) return;
+  const avail = S.points - heldPts();
+  const canPts = !isGuest() && p.redeem && avail >= p.price;
+  CK = { p, pay: pay==="points" && canPts ? "points" : "cash", method: PAYMENT_METHODS[0].id };
+  renderCheckout(); $("#ovCheckout").classList.add("on");
+}
+function renderCheckout(){
+  const {p} = CK, avail = S.points - heldPts(), canPts = !isGuest() && p.redeem && avail >= p.price;
+  const m = PAYMENT_METHODS.find(x=>x.id===CK.method);
+  const earn = CK.pay==="cash" && !isGuest() ? earnPoints(p.price) : 0;
+  const keep = {pid:localStorage.getItem("dv_pid")||"", zid:localStorage.getItem("dv_zid")||"", ct:localStorage.getItem("dv_ct")||""};
+  const old = {pid:$("#f_pid")?.value, zid:$("#f_zid")?.value, ct:$("#f_ct")?.value, tx:$("#f_tx")?.value};
+  $("#sheet").innerHTML = `<button class="close" data-close>×</button>
+    <h2>Checkout</h2>
+    <div class="sum"><div class="ico">${icon(p)}</div><div style="flex:1"><div class="disp" style="font-size:20px;font-weight:700">${esc(p.name)}</div><div style="color:var(--mut);font-size:13px">Mobile Legends: Bang Bang</div></div>
+      <div class="price" style="margin:0">${CK.pay==="points"?pts(p.price)+" pts":rs(p.price)}</div></div>
+    <div class="row"><div><label>Player ID</label><input id="f_pid" inputmode="numeric" maxlength="14" placeholder="e.g. 123456789" value="${esc(old.pid??keep.pid)}"></div>
+      <div><label>Zone ID</label><input id="f_zid" inputmode="numeric" maxlength="6" placeholder="e.g. 1234" value="${esc(old.zid??keep.zid)}"></div></div>
+    <label>WhatsApp / contact (optional)</label><input id="f_ct" placeholder="So we can reach you" value="${esc(old.ct??keep.ct)}">
+    <label>Pay with</label>
+    <div class="pay"><button data-pay="cash" class="${CK.pay==="cash"?"on":""}">💳 Money (${rs(p.price)})</button>
+      <button data-pay="points" class="${CK.pay==="points"?"on":""}" ${canPts?"":"disabled"}>⭐ ${pts(p.price)} points</button></div>
+    ${p.redeem && !canPts ? `<div style="font-size:12px;color:var(--mut);margin-top:6px">${isGuest()?"Sign in with Google to use reward points.":`Points available: ${pts(Math.max(avail,0))} (need ${pts(p.price)}).`}</div>`:""}
+    ${CK.pay==="cash" ? `
+      <label>Payment method</label>
+      <select id="f_m">${PAYMENT_METHODS.map(x=>`<option value="${x.id}" ${x.id===CK.method?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
+      ${m.qr ? `<div class="note" style="text-align:center">Scan &amp; pay <b>${rs(p.price)}</b> with eSewa or Khalti<br>
+        <img src="${QR_IMG}" alt="Payment QR" style="width:220px;max-width:70%;margin:10px auto 2px;display:block;border-radius:12px;background:#fff">
+        <a class="btn sm ghost" href="${QR_IMG}" download="payment-qr.png" style="margin-top:10px;text-decoration:none;color:inherit">⬇ Download QR</a></div>
+        <label>Transaction ID / reference</label><input id="f_tx" placeholder="Paste your payment reference" value="${esc(old.tx||"")}">`
+      : `<div class="note">Pay <b>${rs(p.price)}</b> in cash.<br><b>${esc(m.detail)}</b></div>`}`
+    : `<div class="note">${pts(p.price)} points will be deducted when your order is completed.</div>`}
+    ${earn?`<div class="note" style="background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.4)">⭐ You'll earn <b>${pts(earn)} pts</b> when this order is completed.</div>`:""}
+    ${isGuest() && CK.pay==="cash" && p.price>=250 ? `<div class="note" style="background:rgba(244,114,182,.1);border-color:rgba(244,114,182,.4)">You're a guest — this order won't earn points. <a href="#" data-glogin style="color:var(--cyan)">Sign in with Google</a> first to collect them.</div>`:""}
+    <button class="btn" id="btnPlace">PLACE ORDER</button>`;
+}
+async function placeOrder(){
+  const {p} = CK, pid=$("#f_pid").value.trim(), zid=$("#f_zid").value.trim(), ct=$("#f_ct").value.trim();
+  const needTx = CK.pay==="cash" && CK.method!=="cash";
+  const tx = needTx ? $("#f_tx").value.trim() : "";
+  if(!/^\d{5,14}$/.test(pid)) return toast("Enter a valid Player ID (numbers only)",true);
+  if(!/^\d{3,6}$/.test(zid)) return toast("Enter a valid Zone ID (numbers only)",true);
+  if(needTx && tx.length<4) return toast("Enter your payment transaction ID",true);
+  if(CK.pay==="points" && S.points-heldPts()<p.price) return toast("Not enough points",true);
+  const b=$("#btnPlace"); b.disabled=true; b.textContent="Placing…";
+  const u=S.user, guest=isGuest();
+  try{
+    await db.collection("orders").add({
+      uid:u.uid, isGuest:guest, name:guest?"Guest":(u.displayName||""), email:guest?"":(u.email||""),
+      playerId:pid, zoneId:zid, contact:ct, productId:p.id, productName:p.name, price:p.price,
+      payWith:CK.pay, method:CK.pay==="cash"?CK.method:"points", txnRef:tx, status:"pending",
+      pointsAwarded:0, createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    localStorage.setItem("dv_pid",pid); localStorage.setItem("dv_zid",zid); localStorage.setItem("dv_ct",ct);
+    $("#ovCheckout").classList.remove("on"); toast("🎉 Order placed! We'll complete it shortly."); showView("orders");
+  }catch(e){ b.disabled=false; b.textContent="PLACE ORDER"; toast("Could not place order: "+(e.code||e.message),true); }
+}
+
+/* ---- rewards ---- */
+function renderRewards(){
+  const el=$("#rewardsBody"); if(!el) return;
+  if(isGuest()){
+    el.innerHTML = `<div class="sec-t">Rewards</div><div class="panel" style="text-align:center"><div style="font-size:42px">⭐</div><h3 style="margin:6px 0">Earn points on every order</h3>
+      <p style="color:var(--mut);font-size:14px">Sign in with Google to collect points. <b>1 point = Rs 1</b> when you redeem for plans like the Weekly Pass.</p>
+      <button class="btn" style="max-width:280px;margin:14px auto 0" data-glogin>Sign in with Google</button></div>${tierTable()}`; return;
+  }
+  const avail = Math.max(S.points - heldPts(), 0), goal = 300, pct = Math.min(100, S.points/goal*100);
+  const plans = CATALOG.filter(p=>p.redeem);
+  el.innerHTML = `<div class="sec-t">Rewards</div>
+    <div class="panel"><div style="color:var(--mut);font-size:13px">Your balance</div><div class="big">${pts(S.points)} <span style="font-size:20px">pts</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div style="font-size:12.5px;color:var(--mut)">${S.points>=goal?"You can redeem a Weekly Pass! 🎉":`${pts(goal-S.points)} pts to your first Weekly Pass (300 pts)`}${heldPts()?` · ${pts(heldPts())} pts reserved by pending orders`:""}</div></div>
+    <div class="sec-t">Redeem plans</div><div class="grid">${plans.map(p=>`<button class="card" data-redeem="${p.id}" ${avail>=p.price?"":'style="opacity:.55"'}>
+      <div class="ico">${icon(p)}</div><div class="num">${esc(p.num)}</div><div class="lbl">${esc(p.label)}</div><div class="price" style="font-size:18px">⭐ ${pts(p.price)} pts</div></button>`).join("")}</div>
+    ${tierTable()}`;
+}
+function tierTable(){
+  const rows = POINT_TIERS.map(([min,v],i)=>{ const nx=POINT_TIERS[i+1]; return `<tr><td>${rs(min)}${nx?" – "+rs(nx[0]-1):"+"}</td><td>${pts(v)} pts</td></tr>`; }).join("");
+  return `<div class="sec-t">How you earn</div><div class="panel"><table><tr><th>Order amount</th><th>Points</th></tr>${rows}</table>
+    <div style="font-size:12px;color:var(--mut);margin-top:10px">Points are added after your order is completed. Orders under Rs 250 and guest orders don't earn points. Points-paid orders don't earn points.</div></div>`;
+}
+
+/* ---- my orders ---- */
+function orderCard(o, admin){
+  const t = fmtTime(tsMs(o));
+  const prod = CATALOG.find(x=>x.id===o.productId);
+  const mismatch = admin && prod && prod.price!==o.price;
+  return `<div class="order"><div class="top"><div><div class="pn">${esc(o.productName)}</div><small>#${o.id.slice(0,6).toUpperCase()} · ${t}</small></div><span class="st ${o.status}">${o.status}</span></div>
+    <div class="kv"><span>Price</span><span>${o.payWith==="points"?pts(o.price)+" pts":rs(o.price)}</span>
+      <span>Player ID</span><span>${esc(o.playerId)} (${esc(o.zoneId)}) ${admin?`<a href="#" data-copy="${esc(o.playerId)}" style="color:var(--cyan)">copy</a>`:""}</span>
+      ${admin?`<span>Customer</span><span>${o.isGuest?"Guest":esc(o.name)+" · "+esc(o.email)}</span>
+      <span>Payment</span><span>${esc((PAYMENT_METHODS.find(x=>x.id===o.method)||{name:o.method}).name)}${o.txnRef?" · "+esc(o.txnRef):""}</span>${o.contact?`<span>Contact</span><span>${esc(o.contact)}</span>`:""}`:""}
+      ${o.status==="completed"&&o.pointsAwarded?`<span>Points</span><span style="color:var(--gold)">+${pts(o.pointsAwarded)} pts</span>`:""}</div>
+    ${mismatch?`<div class="warn">⚠ Price mismatch: order says ${rs(o.price)}, catalog says ${rs(prod.price)}</div>`:""}
+    ${admin&&o.status==="pending"?`<div class="acts"><button class="btn sm" data-done="${o.id}">✓ Mark complete</button><button class="btn sm ghost" data-rej="${o.id}">Reject</button></div>`:""}</div>`;
+}
+function renderOrders(){
+  $("#ordersBody").innerHTML = S.myOrders.length ? S.myOrders.map(o=>orderCard(o,false)).join("") :
+    `<div class="empty">No orders yet.<br>Pick a pack on the Home tab to get started.</div>`;
+}
+
+/* ---- account ---- */
+function renderAccount(){
+  const u=S.user, el=$("#accountBody"); if(!el) return;
+  if(!u){ el.innerHTML=`<div class="empty">Not signed in.</div>`; return; }
+  if(u.isAnonymous){
+    el.innerHTML = `<div class="sec-t">Account</div><div class="panel" style="text-align:center"><div style="font-size:42px">👤</div><h3 style="margin:6px 0">You're browsing as a guest</h3>
+      <p style="color:var(--mut);font-size:14px">Sign in with Google to earn reward points. Your existing guest orders will stay in your account.</p>
+      <button class="btn g" data-glogin>Continue with Google</button><button class="btn ghost" data-logout>Leave guest session</button></div>`; return;
+  }
+  el.innerHTML = `<div class="sec-t">Account</div><div class="panel" style="text-align:center">
+    <img class="avatar" style="width:72px;height:72px" src="${esc(u.photoURL||"")}" alt=""><h3 style="margin:10px 0 2px">${esc(u.displayName||"Player")}</h3>
+    <div style="color:var(--mut);font-size:14px">${esc(u.email||"")}</div>
+    <div style="margin:16px 0 4px;color:var(--mut);font-size:13px">Reward points</div><div class="big">${pts(S.points)}</div>
+    ${S.isAdmin?`<div class="note">You're signed in as admin. Open the Admin tab to manage orders.</div>`:""}
+    <button class="btn ghost" data-logout>Log out</button></div>`;
+}
+
+/* ---- admin ---- */
+function renderAdmin(){
+  if(!S.isAdmin) return;
+  const A=S.allOrders, pend=A.filter(o=>o.status==="pending").length, done=A.filter(o=>o.status==="completed");
+  const rev = done.filter(o=>o.payWith==="cash").reduce((a,o)=>a+o.price,0);
+  $("#adminStats").innerHTML = `<div class="stat"><b>${pend}</b><span>Pending</span></div><div class="stat"><b>${done.length}</b><span>Completed</span></div><div class="stat"><b>${rs(rev)}</b><span>Revenue</span></div>`;
+  const F=[["pending","Pending"],["completed","Completed"],["rejected","Rejected"],["all","All"]];
+  $("#adminFilters").innerHTML = F.map(([k,l])=>`<button data-af="${k}" class="${S.aFilter===k?"on":""}">${l}</button>`).join("");
+  const q=S.aQ.toLowerCase();
+  const list = A.filter(o=>(S.aFilter==="all"||o.status===S.aFilter) &&
+    (!q || [o.id,o.playerId,o.email,o.txnRef,o.name,o.productName].some(v=>String(v||"").toLowerCase().includes(q))));
+  $("#adminList").innerHTML = list.length ? list.map(o=>orderCard(o,true)).join("") : `<div class="empty">No orders here.</div>`;
+}
+async function completeOrder(id){
+  const o = S.allOrders.find(x=>x.id===id); if(!o) return;
+  const prod = CATALOG.find(x=>x.id===o.productId);
+  if(prod && prod.price!==o.price && !confirm(`Price mismatch!\nOrder: ${o.price}\nCatalog: ${prod.price}\nComplete anyway (points use catalog price)?`)) return;
+  if(!confirm(`Mark "${o.productName}" for ${o.playerId} (${o.zoneId}) as COMPLETED?`)) return;
+  const oref = db.collection("orders").doc(id);
+  try{
+    await db.runTransaction(async tx=>{
+      const os = await tx.get(oref); if(!os.exists) throw new Error("Order missing");
+      const d = os.data(); if(d.status!=="pending") throw new Error("Order is already "+d.status);
+      const price = prod ? prod.price : d.price;
+      let uref=null, us=null, delta=0, awarded=0, spent=0;
+      if(!d.isGuest){ uref=db.collection("users").doc(d.uid); us=await tx.get(uref); }
+      const bal = us && us.exists ? (us.data().points||0) : 0;
+      if(d.payWith==="points"){
+        if(!prod || !prod.redeem) throw new Error("This plan can't be bought with points");
+        if(bal<price) throw new Error("Customer only has "+pts(bal)+" pts");
+        spent=price; delta=-price;
+      } else if(!d.isGuest){ awarded=earnPoints(price); delta=awarded; }
+      if(uref && delta!==0) tx.set(uref,{points:round2(bal+delta)},{merge:true});
+      tx.update(oref,{status:"completed",completedAt:firebase.firestore.FieldValue.serverTimestamp(),pointsAwarded:awarded,pointsSpent:spent});
+    });
+    toast("✅ Completed");
+  }catch(e){ toast(e.message||e.code,true); }
+}
+async function rejectOrder(id){
+  if(!confirm("Reject this order?")) return;
+  try{ await db.collection("orders").doc(id).update({status:"rejected",completedAt:firebase.firestore.FieldValue.serverTimestamp()}); toast("Order rejected"); }
+  catch(e){ toast(e.code||e.message,true); }
+}
+
+/* =====================================================================
+   6) EVENTS
+   ===================================================================== */
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-v],[data-f],[data-id],[data-redeem],[data-close],[data-pay],[data-glogin],[data-logout],[data-copy],[data-done],[data-rej],[data-af],#btnPlace,#btnGoogle,#btnGuest");
+  if(!t) { if(e.target.id==="ovCheckout") e.target.classList.remove("on"); return; }
+  const d=t.dataset;
+  if(t.matches("a")) e.preventDefault();
+  if(d.v) return showView(d.v);
+  if(d.f){ S.filter=d.f; return renderHome(); }
+  if(d.id) return openCheckout(d.id);
+  if(d.redeem){ const p=CATALOG.find(x=>x.id===d.redeem); if(S.points-heldPts()<p.price) return toast("Not enough points yet — keep ordering!",true); return openCheckout(d.redeem,"points"); }
+  if("close" in d) return $("#ovCheckout").classList.remove("on");
+  if(d.pay){ CK.pay=d.pay; return renderCheckout(); }
+  if("glogin" in d || t.id==="btnGoogle"){ $("#ovCheckout").classList.remove("on"); return googleLogin(); }
+  if(t.id==="btnGuest") return guestLogin();
+  if("logout" in d) return logout();
+  if(d.copy) return copy(d.copy);
+  if(d.done) return completeOrder(d.done);
+  if(d.rej) return rejectOrder(d.rej);
+  if(d.af){ S.aFilter=d.af; return renderAdmin(); }
+  if(t.id==="btnPlace") return placeOrder();
+});
+document.addEventListener("change", e=>{ if(e.target.id==="f_m"){ CK.method=e.target.value; renderCheckout(); } });
+$("#adminQ").addEventListener("input", e=>{ S.aQ=e.target.value; renderAdmin(); });
+
+/* =====================================================================
+   7) START
+   ===================================================================== */
+renderAll();
+if(!configured){
+  $("#ovLogin").classList.add("on");
+  $("#ovLogin .sheet").innerHTML = `<h2>Setup needed</h2><p style="color:var(--mut);font-size:14px;text-align:left">Open <b>index.html</b> and paste your Firebase web config into <code>FIREBASE_CONFIG</code> (section 1). Also enable <b>Google</b> and <b>Anonymous</b> sign-in, create a <b>Firestore</b> database, and paste in <b>firestore.rules</b>.</p>`;
+} else {
+  auth.getRedirectResult().catch(()=>{});
+  auth.onAuthStateChanged(onUser);
+}
+</script>
+</body>
+</html>
