@@ -1,8 +1,9 @@
 {
+  "id": "./",
   "name": "DiamondVault \u00b7 MLBB Diamonds",
   "short_name": "DiamondVault",
   "description": "Top up Mobile Legends diamonds fast and earn reward points.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
