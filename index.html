@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08061a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DiamondVault">
 <title>DiamondVault · MLBB Diamonds</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,6 +31,12 @@ button{cursor:pointer;border:0;background:none}
 .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 14px}
 h1,h2,h3,.disp{font-family:Rajdhani,Inter,sans-serif;letter-spacing:.02em}
 
+/* install bar */
+#installBar{display:none;position:relative;z-index:25;align-items:center;justify-content:center;gap:10px;padding:8px 12px;font-size:13px;font-weight:600;
+  background:linear-gradient(90deg,#0e7490,#6d28d9);border-bottom:1px solid rgba(165,243,252,.35)}
+#installBar.on{display:flex}
+#installBar button{padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px;background:#fff;color:#1e1b4b}
+#installBar .x{background:none;color:#fff;padding:2px 6px;font-size:16px;opacity:.85}
 /* header */
 header{position:sticky;top:0;z-index:20;background:rgba(8,6,26,.78);backdrop-filter:blur(14px);border-bottom:1px solid rgba(90,80,190,.3)}
 .hbar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:58px}
@@ -156,6 +167,7 @@ td:last-child,th:last-child{text-align:right}
   </defs>
 </svg>
 
+<div id="installBar"><span id="installTxt">📲 Install the DiamondVault app</span><button id="installBtn">Install</button><button class="x" id="installX" aria-label="Dismiss">✕</button></div>
 <header><div class="wrap hbar">
   <div class="logo"><svg viewBox="0 0 64 64"><polygon points="32,4 56,22 32,60 8,22" fill="url(#gemG)" stroke="#a5f3fc" stroke-width="2"/><polygon points="32,4 56,22 8,22" fill="#fff" opacity=".35"/></svg><span><b>Diamond</b>Vault</span></div>
   <div id="hright" style="display:flex;gap:8px;align-items:center"></div>
@@ -607,6 +619,28 @@ if(!configured){
   auth.getRedirectResult().catch(()=>{});
   auth.onAuthStateChanged(onUser);
 }
+
+/* ---------- PWA: install button + service worker ---------- */
+(function(){
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  }
+  const bar=document.getElementById("installBar"), btn=document.getElementById("installBtn"),
+        txt=document.getElementById("installTxt"), x=document.getElementById("installX");
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  let dismissed=false; try{dismissed=sessionStorage.getItem("dv_install_x")==="1"}catch(e){}
+  if(standalone||dismissed) return;
+  let deferred=null;
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;bar.classList.add("on")});
+  window.addEventListener("appinstalled",()=>bar.classList.remove("on"));
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(ios) bar.classList.add("on");   // iOS has no install prompt, so show the how-to
+  btn.onclick=async()=>{
+    if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;bar.classList.remove("on")}
+    else if(ios){txt.textContent="Tap the Share button, then “Add to Home Screen”";btn.style.display="none"}
+  };
+  x.onclick=()=>{bar.classList.remove("on");try{sessionStorage.setItem("dv_install_x","1")}catch(e){}};
+})();
 </script>
 </body>
 </html>
